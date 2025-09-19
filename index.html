@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rewards Zone - Earn & Redeem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4ff, #e0e7ff); margin:0; padding:0; }
+    .card { background: white; border-radius: 1.5rem; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .btn { padding: 0.75rem 1.5rem; border-radius: 1rem; font-weight: 600; cursor: pointer; display:flex; justify-content:center; align-items:center; gap:0.5rem; margin-top:0.5rem; }
+    .btn-primary { background: linear-gradient(90deg, #2563eb, #3b82f6); color: white; }
+    .btn-success { background: linear-gradient(90deg,#16a34a,#22c55e); color:white; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="max-w-md mx-auto p-4">
+    <div class="card text-center">
+      <h2 class="text-2xl font-bold mb-2">🎉 Congratulations!</h2>
+      <p class="mb-4">You Win <span class="font-bold text-green-600">₹200</span></p>
+      <button class="btn btn-primary w-full" id="withdraw-btn">Withdraw</button>
+    </div>
+
+    <div class="card">
+      <h2 class="text-xl font-bold mb-2">Complete Tasks</h2>
+      <div id="task-list" class="space-y-2"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="text-xl font-bold mb-2">Profile</h2>
+      <p><b>Balance:</b> ₹<span id="balance">200</span></p>
+      <p><b>UPI ID:</b> <input id="upi" class="border p-2 rounded w-full mt-2" placeholder="Enter your UPI ID" /></p>
+    </div>
+
+    <div class="card hidden" id="withdraw-card">
+      <h2 class="text-xl font-bold mb-2">Withdrawal</h2>
+      <p>Withdrawal Apply Successful ✅ Please wait 2/4 hours</p>
+    </div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDwJoR_DOMN9Q7oxHiiD1WAbQPBw2dPUdc",
+  authDomain: "ayush-ff88b.firebaseapp.com",
+  databaseURL: "https://ayush-ff88b-default-rtdb.firebaseio.com",
+  projectId: "ayush-ff88b",
+  storageBucket: "ayush-ff88b.appspot.com",
+  messagingSenderId: "494530357079",
+  appId: "1:494530357079:web:06073f4585e06d72960012"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let balance = 200;
+
+// Load tasks/channels dynamically
+function loadTasks() {
+  const taskList = document.getElementById('task-list');
+  taskList.innerHTML = "";
+  db.ref('channels').on('value', snapshot => {
+    taskList.innerHTML = "";
+    snapshot.forEach(child => {
+      const data = child.val();
+      const div = document.createElement('div');
+      div.className = "flex justify-between items-center border p-2 rounded";
+      div.innerHTML = \`
+        <span>\${data.name}</span>
+        <a href="\${data.link}" target="_blank" class="btn btn-success px-3 py-1 text-sm">Join</a>
+      \`;
+      taskList.appendChild(div);
+    });
+  });
+}
+
+loadTasks();
+
+document.getElementById('withdraw-btn').addEventListener('click', ()=>{
+  const upi = document.getElementById('upi').value.trim();
+  if(!upi){ alert("Please enter your UPI ID first."); return; }
+  document.getElementById('withdraw-card').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
